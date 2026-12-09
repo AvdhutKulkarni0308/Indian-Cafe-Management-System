@@ -4,151 +4,255 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Chai Theory</title>
-  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62.5..125,100..900&family=Inter:wght@100..900&family=Newsreader:opsz,wght@6..72,600&family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-  <div class="min-h-screen bg-white">
+  <div class="min-h-screen site-shell">
     <div id="toast-container" class="fixed top-4 right-4 z-50"></div>
     
-    <!-- Navigation -->
-    <nav class="fixed w-full bg-white/90 backdrop-blur-sm z-50 shadow-sm">
-      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div class="flex justify-between items-center h-16">
-            <a href="#home" class="flex items-center gap-2">
-              <img src="logo.png" alt="Chai Theory Logo" style="height:65px;width:auto;" />
-              <span class="text-2xl font-semibold text-orange-700">Chai Theory</span>
-            </a>
-          <div class="hidden md:flex items-center space-x-8">
-            <a href="#home" class="text-gray-800 hover:text-orange-700">Home</a>
-            <a href="#menu" class="text-gray-800 hover:text-orange-700">Menu</a>
-            <a href="#about" class="text-gray-800 hover:text-orange-700">About</a>
-            <a href="#contact" class="text-gray-800 hover:text-orange-700">Contact</a>
-            <button id="cart-button" class="relative p-2 text-gray-800 hover:text-orange-700 transition-colors">
-              <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-shopping-cart">
-                <circle cx="8" cy="21" r="1"/>
-                <circle cx="19" cy="21" r="1"/>
-                <path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"/>
-              </svg>
-              <span id="cart-count" class="absolute -top-1 -right-1 bg-orange-700 text-white rounded-full w-5 h-5 flex items-center justify-center text-xs hidden">0</span>
-            </button>
-            <button id="login-btn" class="ml-4 bg-orange-700 text-white px-4 py-2 rounded-lg font-semibold hover:bg-orange-800 transition-colors">Login</button>
-          </div>
-          <div class="md:hidden flex items-center">
-            <button id="mobile-menu-button" class="text-gray-800 hover:text-orange-700 flex items-center gap-2">
-              <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-menu">
-                <line x1="4" x2="20" y1="12" y2="12"/>
-                <line x1="4" x2="20" y1="6" y2="6"/>
-                <line x1="4" x2="20" y1="18" y2="18"/>
-              </svg>
-              <span>Menu</span>
-            </button>
-          </div>
+    <!-- Navigation: PillNav Floating Glass Layout -->
+    <nav
+      class="pill-nav"
+      id="main-nav"
+      data-layout="split"
+      data-items="tile"
+      aria-label="Main"
+      style="
+        --pn-h: 54px;
+        --pn-pad: 5px;
+        --pn-inner: 44px;
+        --pn-x: 20px;
+        --pn-font: 15px;
+        --pn-gap: 10px;
+        --pn-mark: 28px;
+        --pn-radius: 22px;
+      "
+    >
+      <!-- Left: Brand Pill -->
+      <span class="pill-nav__logo pill-nav__surface" id="pn-logo">
+        <a href="#home" class="pill-nav__logo-link" aria-label="Chai Theory Home">
+          <span class="pill-nav__mark" id="pn-mark">
+            <img src="./assets/specials/logo.png" alt="Chai Theory Logo" draggable="false" />
+          </span>
+          <span class="pill-nav__brand">Chai Theory</span>
+        </a>
+        <span class="pill-nav__rim" aria-hidden="true"></span>
+      </span>
+
+      <!-- Center: Main Pill Bar -->
+      <div class="pill-nav__bar pill-nav__surface" id="pn-bar">
+        <div class="pill-nav__track" id="pn-track">
+          <ul class="pill-nav__list" id="pn-list">
+            <li class="pill-nav__slot" data-pn-slot="0" data-target="home">
+              <a href="#home" class="pill-nav__item nav-link" aria-current="page">
+                <span class="pill-nav__fill" aria-hidden="true"></span>
+                <span class="pill-nav__face">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+                  Home
+                </span>
+                <span class="pill-nav__face-alt" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+                  Home
+                </span>
+              </a>
+            </li>
+            <li class="pill-nav__slot" data-pn-slot="1" data-target="menu">
+              <a href="#menu" class="pill-nav__item nav-link">
+                <span class="pill-nav__fill" aria-hidden="true"></span>
+                <span class="pill-nav__face">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 8h1a4 4 0 1 1 0 8h-1"/><path d="M3 8h14v9a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4Z"/><line x1="6" x2="6" y1="2" y2="4"/><line x1="10" x2="10" y1="2" y2="4"/><line x1="14" x2="14" y1="2" y2="4"/></svg>
+                  Menu
+                </span>
+                <span class="pill-nav__face-alt" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 8h1a4 4 0 1 1 0 8h-1"/><path d="M3 8h14v9a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4Z"/><line x1="6" x2="6" y1="2" y2="4"/><line x1="10" x2="10" y1="2" y2="4"/><line x1="14" x2="14" y1="2" y2="4"/></svg>
+                  Menu
+                </span>
+              </a>
+            </li>
+            <li class="pill-nav__slot" data-pn-slot="2" data-target="about">
+              <a href="#about" class="pill-nav__item nav-link">
+                <span class="pill-nav__fill" aria-hidden="true"></span>
+                <span class="pill-nav__face">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+                  About
+                </span>
+                <span class="pill-nav__face-alt" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+                  About
+                </span>
+              </a>
+            </li>
+            <li class="pill-nav__slot" data-pn-slot="3" data-target="contact">
+              <a href="#contact" class="pill-nav__item nav-link">
+                <span class="pill-nav__fill" aria-hidden="true"></span>
+                <span class="pill-nav__face">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>
+                  Order &amp; Visit
+                </span>
+                <span class="pill-nav__face-alt" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>
+                  Order &amp; Visit
+                </span>
+              </a>
+            </li>
+          </ul>
+          <span class="pill-nav__dot" id="pn-dot" aria-hidden="true"></span>
         </div>
+        <span class="pill-nav__rim" aria-hidden="true"></span>
       </div>
 
-      <!-- Mobile menu -->
-      <div id="mobile-menu" class="md:hidden hidden">
-        <div class="px-2 pt-2 pb-3 space-y-1 sm:px-3">
-          <a href="#home" class="block px-3 py-2 text-gray-800 hover:text-orange-700">Home</a>
-          <a href="#menu" class="block px-3 py-2 text-gray-800 hover:text-orange-700">Menu</a>
-          <a href="#about" class="block px-3 py-2 text-gray-800 hover:text-orange-700">About</a>
-          <a href="#contact" class="block px-3 py-2 text-gray-800 hover:text-orange-700">Contact</a>
-          <div class="px-3 py-2">
-            <button id="mobile-cart-button" class="relative p-2 text-gray-800 hover:text-orange-700 transition-colors flex items-center gap-2">
-              <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-shopping-cart">
-                <circle cx="8" cy="21" r="1"/>
-                <circle cx="19" cy="21" r="1"/>
-                <path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"/>
-              </svg>
-              <span>Cart</span>
-              <span id="mobile-cart-count" class="absolute -top-1 -right-1 bg-orange-700 text-white rounded-full w-5 h-5 flex items-center justify-center text-xs hidden">0</span>
-            </button>
-          </div>
+      <!-- Right: Cart + Login Actions Pill & Mobile Toggle -->
+      <div class="pill-nav__actions">
+        <div class="pill-nav__action-bar pill-nav__surface">
+          <button id="cart-button" class="nav-cart-pill" type="button" aria-label="Cart, 0 items">
+            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="8" cy="21" r="1"/><circle cx="19" cy="21" r="1"/>
+              <path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"/>
+            </svg>
+            <span>Cart</span>
+            <span id="cart-count" class="cart-badge hidden">0</span>
+          </button>
+          <button id="login-btn" class="nav-login-btn" type="button">Login</button>
+          <span class="pill-nav__rim" aria-hidden="true"></span>
         </div>
+
+        <button
+          id="mobile-menu-button"
+          class="pill-nav__toggle pill-nav__surface"
+          type="button"
+          aria-expanded="false"
+          aria-controls="mobile-menu"
+          aria-label="Open menu"
+        >
+          <span class="pill-nav__burger" aria-hidden="true">
+            <span class="pill-nav__line pill-nav__line--top"></span>
+            <span class="pill-nav__line pill-nav__line--bottom"></span>
+          </span>
+          <span class="pill-nav__rim" aria-hidden="true"></span>
+        </button>
+      </div>
+
+      <!-- Morphing Mobile Panel -->
+      <div id="mobile-menu" class="pill-nav__panel pill-nav__surface hidden">
+        <ul class="pill-nav__menu">
+          <li><a href="#home" class="pill-nav__row mobile-drawer-link">Home</a></li>
+          <li><a href="#menu" class="pill-nav__row mobile-drawer-link">Menu</a></li>
+          <li><a href="#about" class="pill-nav__row mobile-drawer-link">About</a></li>
+          <li><a href="#contact" class="pill-nav__row mobile-drawer-link">Order &amp; Visit</a></li>
+        </ul>
+        <div class="pill-nav__panel-actions">
+          <button id="mobile-cart-button" class="pill-nav__row" type="button">
+            <span>Cart</span>
+            <span id="mobile-cart-count" class="cart-badge-inline hidden">0</span>
+          </button>
+          <button id="mobile-login-btn" class="nav-login-btn-mobile" type="button">Login</button>
+        </div>
+        <span class="pill-nav__rim" aria-hidden="true"></span>
       </div>
     </nav>
 
     <main>
-      <!-- Hero Section -->
-      <div id="home" class="relative h-screen">
-        <div class="absolute inset-0 bg-cover bg-center" style="background-image: url('https://images.unsplash.com/photo-1507133750040-4a8f57021571?ixlib=rb-1.2.1&auto=format&fit=crop&w=2850&q=80')">
-          <div class="absolute inset-0 bg-black/40"></div>
-        </div>
+      <!-- Hero Section: Full-Screen 3D Orbit Carousel (4:5) -->
+      <section id="home" class="hero-orbit" aria-label="Chai Theory Hot Picks & Specials" style="--navInk:#1c1209;">
+        <div class="hero-orbit-glow" aria-hidden="true"></div>
 
-        <div class="relative h-full flex items-center justify-center text-center">
-          <div class="max-w-3xl px-4">
-            <h1 class="text-5xl md:text-6xl font-bold text-white mb-6">Welcome to Chai Theory</h1>
-            <p class="text-xl text-white/90 mb-8">
-              From traditional masala chai to modern fusion beverages, experience the best of Indian café culture
-            </p>
-            <div class="space-x-4">
-              <a href="#menu" class="inline-block bg-orange-700 text-white px-8 py-3 rounded-lg text-lg font-semibold hover:bg-orange-800 transition-colors">
-                View Menu
-              </a>
-              <a href="#contact" class="inline-block bg-white/10 backdrop-blur-sm text-white px-8 py-3 rounded-lg text-lg font-semibold hover:bg-white/20 transition-colors">
-                Visit Us
-              </a>
+        <div
+          id="circular-carousel"
+          class="circular-carousel"
+          role="region"
+          aria-roledescription="carousel"
+          aria-label="Chai Theory Hot Picks Carousel"
+          tabindex="0"
+          data-axis="y"
+          data-shape="orbit"
+          data-draggable=""
+          style="--cc-fade:#fff9eb;--cc-radius:16px;--cc-inner:0.35;"
+        >
+          <div class="circular-carousel__view">
+            <div class="circular-carousel__stage" id="cc-stage">
+              <div class="circular-carousel__camera" id="cc-camera">
+                <div class="circular-carousel__ring" id="cc-ring">
+                  <!-- Cards populated dynamically by JavaScript -->
+                </div>
+              </div>
             </div>
           </div>
+
+          <button id="cc-prev" class="orbit-arrow orbit-arrow--prev" type="button" aria-label="Previous special">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="15 18 9 12 15 6"></polyline>
+            </svg>
+          </button>
+          <button id="cc-next" class="orbit-arrow orbit-arrow--next" type="button" aria-label="Next special">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="9 18 15 12 9 6"></polyline>
+            </svg>
+          </button>
+
+          <div class="circular-carousel__live" id="cc-live" aria-live="polite" aria-atomic="true"></div>
         </div>
-      </div>
+      </section>
 
       <!-- Menu Section -->
-      <section id="menu" class="py-20 bg-gray-50">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div class="text-center mb-16">
-            <h2 class="text-4xl font-bold text-gray-900 mb-4">Our Menu</h2>
-            <p class="text-lg text-gray-600">Experience the authentic flavors of India</p>
+      <section id="menu" class="section-dark">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+          <div class="section-header reveal reveal-up">
+            <span class="section-eyebrow">Crafted Fresh Daily</span>
+            <h2 class="section-title">Our Menu</h2>
+            <p class="section-subtitle">Authentic Indian brews, chilled blends, street-style bites and warm desserts — steeped to order.</p>
           </div>
 
-          <div class="flex flex-wrap justify-center gap-4 mb-12" id="menu-categories">
-            <!-- Menu category buttons will be inserted here by JavaScript -->
+          <div class="menu-tabs-bar reveal reveal-up" id="menu-categories">
+            <!-- Menu category buttons inserted by JavaScript -->
           </div>
 
-          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8" id="menu-items">
-            <!-- Menu items will be inserted here by JavaScript -->
-          </div>
-          <div class="flex justify-center mt-8">
-            
+          <div class="menu-grid" id="menu-items">
+            <!-- Menu items inserted by JavaScript -->
           </div>
         </div>
       </section>
 
       <!-- About Section -->
-      <section id="about" class="py-20 bg-gray-50">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div class="text-center mb-12">
-            <h2 class="text-4xl font-bold text-gray-900 mb-4">About Us</h2>
-            <p class="text-lg text-gray-600 max-w-3xl mx-auto">
-              Discover the rich heritage of Indian tea culture at Chai Theory
-            </p>
+      <section id="about" class="section-roast">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+          <div class="section-header reveal reveal-up">
+            <span class="section-eyebrow">Our Heritage</span>
+            <h2 class="section-title">About Chai Theory</h2>
+            <p class="section-subtitle">Where centuries-old Indian spice craft meets late-night café culture.</p>
           </div>
 
           <div class="grid grid-cols-1 md:grid-cols-2 gap-12 items-center">
-            <div>
-              <img src="https://images.unsplash.com/photo-1561336526-2914f13ceb36?ixlib=rb-1.2.1&auto=format&fit=crop&w=1350&q=80" alt="Chai preparation" class="rounded-lg shadow-lg">
+            <div class="about-img-wrap reveal reveal-left">
+              <img src="https://images.unsplash.com/photo-1561336526-2914f13ceb36?ixlib=rb-1.2.1&auto=format&fit=crop&w=1350&q=80" onerror="this.onerror=null;this.src='./assets/specials/masala-chai.png';" alt="Freshly brewed chai at Chai Theory" class="about-img">
+              
             </div>
-            <div>
-              <h3 class="text-2xl font-semibold text-gray-900 mb-4">Our Story</h3>
-              <p class="text-gray-600 mb-6">
-                Founded in 2024, Chai Theory began with a simple mission: to bring the authentic taste of Indian
-                chai to modern café culture. Our journey started in a small kitchen in Mumbai, experimenting with
-                traditional spice blends and contemporary brewing techniques.
+            <div class="reveal reveal-right">
+              <h3 class="about-story-title">Slow-Brewed Tradition, Modern Craft</h3>
+              <p class="about-text">
+                Founded in 2024, Chai Theory began with a simple mission: to bring the soul of Indian cutting chai and filter coffee into a warm, contemporary café lounge. Our journey started in a small Mumbai kitchen, roasting whole spices and perfecting single-origin tea and coffee decoctions.
               </p>
-              <p class="text-gray-600 mb-6">
-                Today, we pride ourselves on serving not just beverages, but experiences. Each cup of chai is
-                crafted with carefully sourced ingredients and prepared with the perfect balance of tradition and
-                innovation.
+              <p class="about-text">
+                Every cup is steeped to order — balancing bold Assam leaves, hand-pounded cardamom, fresh ginger, and slow-simmered milk with classic Mumbai snacks and artisanal desserts.
               </p>
-              <div class="grid grid-cols-2 gap-6 mt-8">
-                <div class="text-center">
-                  <p class="text-4xl font-bold text-orange-700">50+</p>
-                  <p class="text-gray-600">Unique Blends</p>
+              <div class="about-stats-grid">
+                <div class="about-stat-card">
+                  <span class="about-stat-num">50+</span>
+                  <span class="about-stat-label">Unique Blends</span>
                 </div>
-                <div class="text-center">
-                  <p class="text-4xl font-bold text-orange-700">2</p>
-                  <p class="text-gray-600">Locations</p>
+                <div class="about-stat-card">
+                  <span class="about-stat-num">2</span>
+                  <span class="about-stat-label">Café Lounges</span>
+                </div>
+                <div class="about-stat-card">
+                  <span class="about-stat-num">4.9★</span>
+                  <span class="about-stat-label">Guest Rating</span>
+                </div>
+                <div class="about-stat-card">
+                  <span class="about-stat-num">100%</span>
+                  <span class="about-stat-label">Whole Spices</span>
                 </div>
               </div>
             </div>
@@ -156,67 +260,56 @@
         </div>
       </section>
 
-      <!-- Contact Section -->
-      <section id="contact" class="py-20 bg-white">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div class="text-center mb-12">
-            <h2 class="text-4xl font-bold text-gray-900 mb-4">Visit & Contact</h2>
-            <p class="text-lg text-gray-600 max-w-3xl mx-auto">Find us at our locations or get in touch</p>
+      <!-- Order & Visit Section -->
+      <section id="contact" class="section-dark">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+          <div class="section-header reveal reveal-up">
+            <span class="section-eyebrow">Table Order &amp; Lounges</span>
+            <h2 class="section-title">Order &amp; Visit</h2>
+            <p class="section-subtitle">Review your table order below or drop by our Kolhapur sangli cafés.</p>
           </div>
 
-          <div class="grid grid-cols-1 md:grid-cols-2 gap-12">
-            <div class="bg-gray-50 p-8 rounded-lg shadow-md">
-              <h3 class="text-2xl font-semibold text-gray-900 mb-6">Your Cart</h3>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-12 items-start">
+            <div class="contact-cart-panel reveal reveal-left">
+              <div class="cart-panel-head">
+                <h3 class="contact-panel-title">Your Table Order</h3>
+                
+              </div>
               <div id="cart-container">
-                <!-- Cart content will be inserted here by JavaScript -->
+                <!-- Cart content inserted by JavaScript -->
               </div>
             </div>
 
-            <div class="space-y-8">
-              <div>
-                <h3 class="text-xl font-semibold text-gray-900 mb-4">Visit Us</h3>
-                <div class="space-y-4">
-                  <div class="flex items-start">
-                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-orange-700 mt-1 mr-3">
-                      <path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/>
-                      <circle cx="12" cy="10" r="3"/>
-                    </svg>
-                    <div>
-                      <p class="font-medium">Mumbai - Bandra West</p>
-                      <p class="text-gray-600">24th Road, Near Linking Road</p>
-                      <p class="text-gray-600">Mumbai, Maharashtra 400050</p>
-                    </div>
-                  </div>
-                  <div class="flex items-start">
-                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-orange-700 mt-1 mr-3">
-                      <path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/>
-                      <circle cx="12" cy="10" r="3"/>
-                    </svg>
-                    <div>
-                      <p class="font-medium">Pune - Koregaon Park</p>
-                      <p class="text-gray-600">North Main Road</p>
-                      <p class="text-gray-600">Pune, Maharashtra 411001</p>
-                    </div>
-                  </div>
+            <div class="contact-info-panel reveal reveal-right">
+              <p class="contact-panel-label">Our Locations</p>
+
+              <div class="contact-location-card">
+                <span class="contact-loc-num">01</span>
+                <div class="contact-loc-body">
+                  <h4 class="contact-loc-city">Kolhapur</h4>
+                  <p class="contact-loc-area">Rajarampuri</p>
+                  <p class="contact-loc-addr">4th lane, Rajarampuri, Kolhapur </p>
                 </div>
               </div>
 
-              <div>
-                <h3 class="text-xl font-semibold text-gray-900 mb-4">Contact Info</h3>
-                <div class="space-y-4">
-                  <div class="flex items-center">
-                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-orange-700 mr-3">
-                      <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/>
-                    </svg>
-                    <p class="text-gray-600">+91 98765 43210</p>
-                  </div>
-                  <div class="flex items-center">
-                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-orange-700 mr-3">
-                      <rect width="20" height="16" x="2" y="4" rx="2"/>
-                      <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/>
-                    </svg>
-                    <p class="text-gray-600">hello@chaitheory.in</p>
-                  </div>
+              <div class="contact-location-card">
+                <span class="contact-loc-num">02</span>
+                <div class="contact-loc-body">
+                  <h4 class="contact-loc-city">Sangli</h4>
+                  <p class="contact-loc-area">Vijaynagar</p>
+                  <p class="contact-loc-addr">near Walchand Collage, Sangli, Maharashtra </p>
+                </div>
+              </div>
+
+              <div class="contact-reach-strip">
+                <div class="contact-reach-item">
+                  <span class="contact-reach-label">Call us</span>
+                  <span class="contact-reach-value">+91 98765 43210</span>
+                </div>
+                <div class="contact-reach-sep"></div>
+                <div class="contact-reach-item">
+                  <span class="contact-reach-label">Write to us</span>
+                  <span class="contact-reach-value">hello@chaitheory.in</span>
                 </div>
               </div>
             </div>
@@ -225,77 +318,82 @@
       </section>
     </main>
 
+    <!-- Slide-Over Cart Drawer -->
+    <div id="cart-drawer" class="cart-drawer-root hidden" aria-hidden="true" role="dialog" aria-modal="true" aria-label="Shopping Cart">
+      <div class="cart-drawer-backdrop" id="cart-drawer-backdrop"></div>
+      <aside class="cart-drawer-panel">
+        <div class="cart-drawer-header">
+          <div>
+            <span class="cart-drawer-eyebrow">Chai Theory</span>
+            <h3 class="cart-drawer-title">Your Order Tray</h3>
+          </div>
+          <button id="close-cart-drawer" class="cart-drawer-close" type="button" aria-label="Close cart">&times;</button>
+        </div>
+        <div id="drawer-cart-items" class="cart-drawer-body">
+          <!-- Synced by JavaScript -->
+        </div>
+        <div class="cart-drawer-footer">
+          <div class="cart-drawer-total-row">
+            <span>Subtotal</span>
+            <strong id="drawer-subtotal">₹0.00</strong>
+          </div>
+          <button id="drawer-checkout-jump" class="cart-drawer-cta" type="button">Proceed to Table Checkout</button>
+        </div>
+      </aside>
+    </div>
+
     <!-- Footer -->
-    <footer class="bg-gray-900 text-white py-12">
-      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-12">
-          <div>
-            <h3 class="text-2xl font-semibold mb-4">Chai Theory</h3>
-            <p class="text-gray-400 mb-6">Experience the perfect blend of tradition and modernity in every cup.</p>
-            <div class="flex space-x-4">
-              <a href="#" class="text-gray-400 hover:text-white">
-                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                  <rect width="20" height="20" x="2" y="2" rx="5" ry="5"/>
-                  <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/>
-                  <line x1="17.5" x2="17.51" y1="6.5" y2="6.5"/>
-                </svg>
+    <footer class="site-footer">
+      <div class="footer-glow"></div>
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8" style="position:relative;z-index:2;">
+        <div class="footer-grid">
+          <!-- Brand -->
+          <div class="footer-brand">
+            <h3 class="footer-brand-name">Chai Theory</h3>
+            <p class="footer-tagline">Experience the perfect blend of tradition and modernity in every cup — brewed with love.</p>
+            <div class="footer-socials">
+              <a href="#" class="footer-social-btn" aria-label="Instagram">
+                <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="20" x="2" y="2" rx="5" ry="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><line x1="17.5" x2="17.51" y1="6.5" y2="6.5"/></svg>
               </a>
-              <a href="#" class="text-gray-400 hover:text-white">
-                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                  <path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/>
-                </svg>
+              <a href="#" class="footer-social-btn" aria-label="Facebook">
+                <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/></svg>
               </a>
-              <a href="#" class="text-gray-400 hover:text-white">
-                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                  <path d="M22 4s-.7 2.1-2 3.4c1.6 10-9.4 17.3-18 11.6 2.2.1 4.4-.6 6-2C3 15.5.5 9.6 3 5c2.2 2.6 5.6 4.1 9 4-.9-4.2 4-6.6 7-3.8 1.1 0 3-1.2 3-1.2z"/>
-                </svg>
+              <a href="#" class="footer-social-btn" aria-label="Twitter">
+                <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 4s-.7 2.1-2 3.4c1.6 10-9.4 17.3-18 11.6 2.2.1 4.4-.6 6-2C3 15.5.5 9.6 3 5c2.2 2.6 5.6 4.1 9 4-.9-4.2 4-6.6 7-3.8 1.1 0 3-1.2 3-1.2z"/></svg>
               </a>
             </div>
           </div>
 
+          <!-- Locations -->
           <div>
-            <h3 class="text-xl font-semibold mb-4">Locations</h3>
-            <div class="space-y-3">
-              <div class="flex items-center">
-                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="mr-2 text-orange-500">
-                  <path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/>
-                  <circle cx="12" cy="10" r="3"/>
-                </svg>
-                <span>Mumbai - Bandra West</span>
-              </div>
-              <div class="flex items-center">
-                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="mr-2 text-orange-500">
-                  <path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/>
-                  <circle cx="12" cy="10" r="3"/>
-                </svg>
-                <span>Pune - Koregaon Park</span>
-              </div>
-            </div>
+            <h3 class="footer-col-title">Locations</h3>
+            <ul class="footer-list">
+              <li class="footer-list-item">
+                <span class="footer-list-dot"></span>Kolhapur
+              </li>
+              <li class="footer-list-item">
+                <span class="footer-list-dot"></span>Sangli
+              </li>
+            </ul>
           </div>
 
+          <!-- Contact -->
           <div>
-            <h3 class="text-xl font-semibold mb-4">Contact Us</h3>
-            <div class="space-y-3">
-              <div class="flex items-center">
-                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="mr-2 text-orange-500">
-                  <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/>
-                </svg>
-                <span>+91 98765 43210</span>
-              </div>
-              <div class="flex items-center">
-                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="mr-2 text-orange-500">
-                  <rect width="20" height="16" x="2" y="4" rx="2"/>
-                  <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/>
-                </svg>
-                <span>hello@chaitheory.in</span>
-              </div>
-            </div>
+            <h3 class="footer-col-title">Contact Us</h3>
+            <ul class="footer-list">
+              <li class="footer-list-item">
+                <span class="footer-list-dot"></span>+91 98765 43210
+              </li>
+              <li class="footer-list-item">
+                <span class="footer-list-dot"></span>hello@chaitheory.in
+              </li>
+            </ul>
           </div>
         </div>
 
-        <div class="mt-12 pt-8 border-t border-gray-800 text-center text-gray-400">
-          <p>&copy; <span id="current-year"></span> Chai Theory.</p>
-          <p>Made With ❤️ in India</p>
+        <div class="footer-bottom">
+          <p>&copy; <span id="current-year"></span> Chai Theory. All rights reserved.</p>
+          <p>Made with ❤️ in India</p>
         </div>
       </div>
     </footer>
@@ -329,5 +427,48 @@
   </div>
 
   <script src="script.js"></script>
+  <script>
+    // ── Scroll Reveal ──────────────────────────────────────
+    (function () {
+      const revealEls = document.querySelectorAll('.reveal');
+      if ('IntersectionObserver' in window && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        const io = new IntersectionObserver(
+          (entries) => {
+            entries.forEach((e) => {
+              if (e.isIntersecting) {
+                e.target.classList.add('revealed');
+                io.unobserve(e.target);
+              }
+            });
+          },
+          { threshold: 0.04 }
+        );
+        revealEls.forEach((el) => io.observe(el));
+      } else {
+        revealEls.forEach((el) => el.classList.add('revealed'));
+      }
+
+      // ── Nav scroll & active section sync ──────────────────
+      const nav = document.getElementById('main-nav');
+      const heroEl = document.getElementById('home');
+      const updateNavScroll = () => {
+        const threshold = heroEl ? Math.min(80, Math.max(30, heroEl.offsetHeight * 0.08)) : 30;
+        nav.classList.toggle('nav-scrolled', window.scrollY > threshold);
+      };
+      window.addEventListener('scroll', updateNavScroll, { passive: true });
+      updateNavScroll();
+
+      const sections = document.querySelectorAll('section[id], #home');
+      const activateLink = () => {
+        let current = 'home';
+        sections.forEach((sec) => {
+          if (window.scrollY >= sec.offsetTop - 120) current = sec.id;
+        });
+        window.dispatchEvent(new CustomEvent('pillnav:active', { detail: { id: current } }));
+      };
+      window.addEventListener('scroll', activateLink, { passive: true });
+      activateLink();
+    })();
+  </script>
 </body>
 </html>

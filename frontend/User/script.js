@@ -171,8 +171,11 @@ const broadcastChannel = new BroadcastChannel("menu-update");
 
 broadcastChannel.onmessage = (event) => {
   if (event.data.type === "UPDATE_MENU") {
-    // Reload the menu items
-    displayMenuItems("all"); // or whatever your initial category is
+    const activeBtn = document.querySelector("#menu-categories .menu-tab-btn.is-active");
+    const activeTitle = activeBtn?.querySelector("span")?.textContent;
+    const activeCategory =
+      menuCategories.find((cat) => cat.title === activeTitle) || menuCategories[0];
+    displayMenuItems(activeCategory);
   }
 };
 
@@ -189,14 +192,17 @@ const mobileCartCount = document.getElementById("mobile-cart-count");
 const currentYearElement = document.getElementById("current-year");
 const toastContainer = document.getElementById("toast-container");
 const menuList = document.getElementById("menu-list");
+const cartDrawer = document.getElementById("cart-drawer");
+const cartDrawerBackdrop = document.getElementById("cart-drawer-backdrop");
+const closeCartDrawerBtn = document.getElementById("close-cart-drawer");
+const drawerCartItems = document.getElementById("drawer-cart-items");
+const drawerSubtotal = document.getElementById("drawer-subtotal");
+const drawerCheckoutJump = document.getElementById("drawer-checkout-jump");
 
 // ================= Set Current Year =================
 currentYearElement.textContent = new Date().getFullYear();
 
-// ================= Mobile Menu Toggle =================
-mobileMenuButton.addEventListener("click", () => {
-  mobileMenu.classList.toggle("hidden");
-});
+// ================= Mobile Menu handled by initPillNav =================
 
 // ================= Init Menu Buttons =================
 function initMenuCategories() {
@@ -204,24 +210,17 @@ function initMenuCategories() {
 
   menuCategories.forEach((category, index) => {
     const button = document.createElement("button");
-    button.className = `flex items-center gap-2 px-6 py-3 rounded-full transition-colors ${
-      index === 0
-        ? "bg-orange-700 text-white"
-        : "bg-white text-gray-700 hover:bg-orange-50"
-    }`;
+    button.className = `menu-tab-btn${index === 0 ? " is-active" : ""}`;
+    button.type = "button";
     button.innerHTML = `${category.icon}<span>${category.title}</span>`;
 
     button.addEventListener("click", () => {
-      document.querySelectorAll("#menu-categories button").forEach((btn) => {
-        btn.classList.remove("bg-orange-700", "text-white");
-        btn.classList.add("bg-white", "text-gray-700", "hover:bg-orange-50");
-      });
-      button.classList.remove(
-        "bg-white",
-        "text-gray-700",
-        "hover:bg-orange-50",
-      );
-      button.classList.add("bg-orange-700", "text-white");
+      document
+        .querySelectorAll("#menu-categories .menu-tab-btn")
+        .forEach((btn) => {
+          btn.classList.remove("is-active");
+        });
+      button.classList.add("is-active");
 
       displayMenuItems(category);
     });
@@ -233,64 +232,87 @@ function initMenuCategories() {
 }
 
 // ================= Display Items =================
-async function displayMenuItems(category) {
-  let dbMenuItems = [];
-  try {
-    const response = await fetch("https://indian-cafe-management-system.onrender.com/menu");
-    if (response.ok) {
-      dbMenuItems = await response.json();
-    }
-  } catch (error) {
-    console.warn("Backend not available, showing only static items.");
-  }
+let activeMenuRequest = 0;
 
+function renderMenuItemCards(items, categoryTitle) {
   menuItemsContainer.innerHTML = "";
 
-  // Always show static items, add backend items if available
-  const staticItems = menuCategories.find(
-    (cat) => cat.title === category.title,
-  ).items;
-  const dynamicItems = dbMenuItems.filter(
-    (item) => item.category === category.title,
-  );
-
-  const allItems = [...staticItems, ...dynamicItems];
-
-  if (allItems.length === 0) {
+  if (items.length === 0) {
     menuItemsContainer.innerHTML =
-      '<p class="text-gray-500 text-center py-8">No menu items found.</p>';
+      '<p class="text-center py-8" style="color: var(--text-soft);">No menu items found.</p>';
     return;
   }
 
-  allItems.forEach((item) => {
+  items.forEach((item, idx) => {
     const itemElement = document.createElement("div");
-    itemElement.className =
-      "bg-white rounded-lg p-6 shadow-lg hover:shadow-xl transition-shadow";
+    itemElement.className = "menu-card";
+    itemElement.style.animationDelay = `${idx * 45}ms`;
     itemElement.innerHTML = `
-      <div class="flex justify-between items-start mb-3">
-        <h3 class="text-xl font-semibold text-gray-900">${item.name}</h3>
-        <span class="text-lg font-medium text-orange-700">₹${item.price}</span>
+      <div>
+        <div class="menu-card-top">
+          <div>
+            <span class="menu-card-tag">${categoryTitle}</span>
+            <h3 class="menu-card-title">${item.name}</h3>
+          </div>
+          <span class="menu-card-price">₹${item.price}</span>
+        </div>
+        <p class="menu-card-desc">${item.description}</p>
       </div>
-      <p class="text-gray-600 text-sm">${item.description}</p>
-      <button class="add-to-cart-btn mt-4 w-full bg-orange-50 text-orange-700 py-2 rounded-md hover:bg-orange-100 transition-colors" 
-        data-id="${item._id || item.id}" 
-        data-name="${item.name}" 
+      <button class="add-to-cart-btn menu-add-btn" type="button"
+        data-id="${item._id || item.id}"
+        data-name="${item.name}"
         data-price="${item.price}">
-        Add to Cart
+        <span>+ Add to Order</span>
       </button>
     `;
     menuItemsContainer.appendChild(itemElement);
   });
 
   // Add event listeners for Add to Cart buttons
-  document.querySelectorAll(".add-to-cart-btn").forEach((button) => {
+  menuItemsContainer.querySelectorAll(".add-to-cart-btn").forEach((button) => {
     button.addEventListener("click", () => {
       const id = button.getAttribute("data-id");
       const name = button.getAttribute("data-name");
       const price = parseFloat(button.getAttribute("data-price"));
       addToCart({ id, name, price });
+      if (cartButton && typeof cartButton.animate === "function") {
+        cartButton.animate(
+          [
+            { transform: "scale(1)" },
+            { transform: "scale(1.12, 0.88)", offset: 0.35 },
+            { transform: "scale(1)" },
+          ],
+          { duration: 360, easing: "ease-out" },
+        );
+      }
     });
   });
+}
+
+async function displayMenuItems(category) {
+  const requestId = ++activeMenuRequest;
+  const staticItems =
+    menuCategories.find((cat) => cat.title === category.title)?.items || [];
+
+  // Render static items immediately so the menu never blocks on backend cold-starts
+  renderMenuItemCards(staticItems, category.title);
+
+  try {
+    const response = await fetch(
+      "https://indian-cafe-management-system.onrender.com/menu",
+    );
+    if (!response.ok || requestId !== activeMenuRequest) return;
+    const dbMenuItems = await response.json();
+    if (requestId !== activeMenuRequest) return;
+    const dynamicItems = dbMenuItems.filter(
+      (item) => item.category === category.title,
+    );
+    if (dynamicItems.length > 0) {
+      renderMenuItemCards([...staticItems, ...dynamicItems], category.title);
+    }
+  } catch (error) {
+    console.warn("Backend not available, showing only static items.");
+  }
 }
 
 // ================= Cart Functions =================
@@ -330,79 +352,121 @@ function clearCart() {
   updateCartDisplay();
 }
 
+function renderCartItemRows() {
+  if (cart.items.length === 0) {
+    return `
+      <div class="cart-empty-state">
+        <div class="cart-empty-icon">☕</div>
+        <p style="margin:0;font-weight:600;color:#1c1209;">Your cart is empty</p>
+        <p style="margin:0.35rem 0 0;font-size:0.86rem;">Add fresh chai, cold coffee, or snacks to start your table order.</p>
+        <a href="#menu" class="cart-empty-cta" data-close-drawer-link="true">Browse Menu</a>
+      </div>
+    `;
+  }
+
+  let html = '<div class="cart-items-list">';
+  cart.items.forEach((item) => {
+    html += `
+      <div class="cart-item-row">
+        <div>
+          <h4 class="cart-item-name">${item.name}</h4>
+          <p class="cart-item-price">₹${item.price} × ${item.quantity} = ₹${(item.price * item.quantity).toFixed(0)}</p>
+        </div>
+        <div class="cart-qty-controls">
+          <button class="quantity-decrease cart-qty-btn" type="button" aria-label="Decrease quantity" data-id="${item.id}">−</button>
+          <span class="cart-qty-val">${item.quantity}</span>
+          <button class="quantity-increase cart-qty-btn" type="button" aria-label="Increase quantity" data-id="${item.id}">+</button>
+          <button class="remove-item cart-remove-btn" type="button" aria-label="Remove item" data-id="${item.id}">✕</button>
+        </div>
+      </div>
+    `;
+  });
+  html += "</div>";
+  return html;
+}
+
+function bindCartRowListeners(root) {
+  if (!root) return;
+  root.querySelectorAll(".quantity-decrease").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const item = cart.items.find(
+        (i) => i.id === btn.getAttribute("data-id"),
+      );
+      if (!item) return;
+      if (item.quantity <= 1) removeItem(item.id);
+      else updateQuantity(item.id, item.quantity - 1);
+    });
+  });
+  root.querySelectorAll(".quantity-increase").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const item = cart.items.find(
+        (i) => i.id === btn.getAttribute("data-id"),
+      );
+      if (item) updateQuantity(item.id, item.quantity + 1);
+    });
+  });
+  root.querySelectorAll(".remove-item").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      removeItem(btn.getAttribute("data-id"));
+    });
+  });
+  root.querySelectorAll("[data-close-drawer-link]").forEach((a) => {
+    a.addEventListener("click", () => closeCartDrawer());
+  });
+}
+
 function updateCartDisplay() {
   const count = cart.items.reduce((sum, i) => sum + i.quantity, 0);
+  if (cartButton) {
+    cartButton.setAttribute(
+      "aria-label",
+      `Cart, ${count} item${count === 1 ? "" : "s"}`,
+    );
+  }
   if (count > 0) {
-    cartCount.textContent = count;
-    cartCount.classList.remove("hidden");
-    mobileCartCount.textContent = count;
-    mobileCartCount.classList.remove("hidden");
+    if (cartCount) {
+      cartCount.textContent = count;
+      cartCount.classList.remove("hidden");
+    }
+    if (mobileCartCount) {
+      mobileCartCount.textContent = count;
+      mobileCartCount.classList.remove("hidden");
+    }
   } else {
-    cartCount.classList.add("hidden");
-    mobileCartCount.classList.add("hidden");
+    if (cartCount) cartCount.classList.add("hidden");
+    if (mobileCartCount) mobileCartCount.classList.add("hidden");
+  }
+
+  const rowsHtml = renderCartItemRows();
+
+  if (drawerCartItems) {
+    drawerCartItems.innerHTML = rowsHtml;
+    bindCartRowListeners(drawerCartItems);
+  }
+  if (drawerSubtotal) {
+    drawerSubtotal.textContent = `₹${cart.total.toFixed(2)}`;
   }
 
   if (cartContainer) {
     if (cart.items.length === 0) {
-      cartContainer.innerHTML =
-        '<p class="text-gray-500 text-center py-8">Your cart is empty</p>';
+      cartContainer.innerHTML = rowsHtml;
     } else {
-      let html = '<div class="space-y-4">';
-      cart.items.forEach((item) => {
-        html += `
-          <div class="flex items-center justify-between border-b pb-4">
-            <div>
-              <h3 class="font-medium">${item.name}</h3>
-              <p class="text-gray-600">₹${item.price}</p>
-            </div>
-            <div class="flex items-center gap-3">
-              <button class="quantity-decrease" data-id="${item.id}">-</button>
-              <span class="w-8 text-center">${item.quantity}</span>
-              <button class="quantity-increase" data-id="${item.id}">+</button>
-              <button class="remove-item ml-2 text-red-500" data-id="${item.id}">x</button>
-            </div>
+      cartContainer.innerHTML = `
+        ${rowsHtml}
+        <div class="cart-summary-box">
+          <div class="cart-total-row">
+            <span>Order Total</span>
+            <span class="cart-total-amount">₹${cart.total.toFixed(2)}</span>
           </div>
-        `;
-      });
-      html += "</div>";
-      html += `
-        <div class="mt-6 border-t pt-4">
-          <div class="flex justify-between text-lg font-semibold">
-            <span>Total:</span>
-            <span>₹${cart.total.toFixed(2)}</span>
+          <div class="cart-table-row">
+            <label for="table-number-input" class="cart-table-label">Table Number</label>
+            <input id="table-number-input" type="text" placeholder="e.g., 5A" class="cart-table-input" />
           </div>
-          <!-- Table Number Input Field -->
-          <div class="mb-4 mt-6 flex items-center justify-between">
-            <label for="table-number-input" class="text-sm font-medium text-gray-700">Table Number</label>
-            <input id="table-number-input" type="text" placeholder="e.g., 5A" class="w-24 px-3 py-1.5 text-sm border border-gray-300 rounded focus:outline-none focus:ring-1 focus:ring-orange-700" />
-          </div>
-          <!-- End Table Number -->
-          <button id="checkout-button" class="w-full mt-2 bg-orange-700 text-white py-3 rounded-lg hover:bg-orange-800">Checkout</button>
+          <button id="checkout-button" class="cart-checkout-btn" type="button">Place Table Order</button>
         </div>
       `;
-      cartContainer.innerHTML = html;
 
-      document.querySelectorAll(".quantity-decrease").forEach((btn) => {
-        btn.addEventListener("click", () => {
-          const item = cart.items.find(
-            (i) => i.id === btn.getAttribute("data-id"),
-          );
-          if (item) updateQuantity(item.id, item.quantity - 1);
-        });
-      });
-      document.querySelectorAll(".quantity-increase").forEach((btn) => {
-        btn.addEventListener("click", () => {
-          const item = cart.items.find(
-            (i) => i.id === btn.getAttribute("data-id"),
-          );
-          if (item) updateQuantity(item.id, item.quantity + 1);
-        });
-      });
-      document.querySelectorAll(".remove-item").forEach((btn) => {
-        btn.addEventListener("click", () => {
-          removeItem(btn.getAttribute("data-id"));
-        });
-      });
+      bindCartRowListeners(cartContainer);
       document
         .getElementById("checkout-button")
         ?.addEventListener("click", () => {
@@ -414,6 +478,35 @@ function updateCartDisplay() {
         });
     }
   }
+}
+
+// ================= Slide-Over Cart Drawer =================
+function openCartDrawer() {
+  if (!cartDrawer) return;
+  cartDrawer.classList.remove("hidden");
+  cartDrawer.setAttribute("aria-hidden", "false");
+}
+
+function closeCartDrawer() {
+  if (!cartDrawer) return;
+  cartDrawer.classList.add("hidden");
+  cartDrawer.setAttribute("aria-hidden", "true");
+}
+
+if (closeCartDrawerBtn)
+  closeCartDrawerBtn.addEventListener("click", closeCartDrawer);
+if (cartDrawerBackdrop)
+  cartDrawerBackdrop.addEventListener("click", closeCartDrawer);
+if (drawerCheckoutJump) {
+  drawerCheckoutJump.addEventListener("click", () => {
+    closeCartDrawer();
+    const contactSection = document.getElementById("contact");
+    if (contactSection) contactSection.scrollIntoView({ behavior: "smooth" });
+    setTimeout(() => {
+      const tableInput = document.getElementById("table-number-input");
+      if (tableInput) tableInput.focus();
+    }, 450);
+  });
 }
 
 // ================= Toast Notification =================
@@ -430,31 +523,34 @@ function showToast(message, type = "success") {
   }, 3000);
 }
 
-// ================= Cart Scroll Behavior =================
-cartButton.addEventListener("click", () => {
-  const contactSection = document.getElementById("contact");
-  if (contactSection) contactSection.scrollIntoView({ behavior: "smooth" });
-});
+// ================= Cart Drawer Trigger =================
+if (cartButton) {
+  cartButton.addEventListener("click", () => {
+    openCartDrawer();
+  });
+}
 
-mobileCartButton.addEventListener("click", () => {
-  const contactSection = document.getElementById("contact");
-  if (contactSection) {
-    contactSection.scrollIntoView({ behavior: "smooth" });
-    mobileMenu.classList.add("hidden");
-  }
-});
+if (mobileCartButton) {
+  mobileCartButton.addEventListener("click", () => {
+    if (mobileMenu) mobileMenu.classList.add("hidden");
+    openCartDrawer();
+  });
+}
 
 // ================= Init =================
 document.addEventListener("DOMContentLoaded", () => {
   initMenuCategories();
   updateCartDisplay();
   updateLoginBtn(); // Show correct Login/Logout state on page load
+  initPillNav();
+  initNocturneHero();
 });
 
 // ==================== AUTHENTICATION MODAL ====================
 const authModal = document.getElementById("auth-modal");
 const closeAuthModalBtn = document.getElementById("close-auth-modal");
 const loginBtn = document.getElementById("login-btn");
+const mobileLoginBtn = document.getElementById("mobile-login-btn");
 const orderBtn = document.getElementById("order-btn");
 const modalTitle = document.getElementById("modal-title");
 const authForm = document.getElementById("auth-form");
@@ -504,29 +600,31 @@ function closeAuthModal() {
 }
 // Toggle Login/Logout button based on auth state
 function updateLoginBtn() {
-  if (!loginBtn) return;
-  if (isLoggedIn()) {
-    loginBtn.textContent = "Logout";
-    loginBtn.style.backgroundColor = "#b91c1c"; // solid red — visible on white nav
-    loginBtn.style.color = "#fff";
-  } else {
-    loginBtn.textContent = "Login";
-    loginBtn.style.backgroundColor = "#b45309"; // original orange-brown
-    loginBtn.style.color = "#fff";
-  }
+  const buttons = [loginBtn, mobileLoginBtn].filter(Boolean);
+  buttons.forEach((btn) => {
+    if (isLoggedIn()) {
+      btn.textContent = "Logout";
+      btn.classList.add("is-logged-in");
+    } else {
+      btn.textContent = "Login";
+      btn.classList.remove("is-logged-in");
+    }
+  });
 }
 
-loginBtn &&
-  loginBtn.addEventListener("click", () => {
+[loginBtn, mobileLoginBtn].forEach((btn) => {
+  if (!btn) return;
+  btn.addEventListener("click", () => {
     if (isLoggedIn()) {
-      // Logout
       clearToken();
       updateLoginBtn();
       showToast("Logged out successfully.", "success");
     } else {
       openAuthModal(true);
     }
+    if (mobileMenu) mobileMenu.classList.add("hidden");
   });
+});
 orderBtn &&
   orderBtn.addEventListener("click", () => {
     if (!isLoggedIn()) {
@@ -545,11 +643,16 @@ if (authFooterAction) {
     openAuthModal(!isLoginMode);
   });
 }
-authModal.addEventListener("click", (e) => {
-  if (e.target === authModal) closeAuthModal();
-});
+if (authModal) {
+  authModal.addEventListener("click", (e) => {
+    if (e.target === authModal) closeAuthModal();
+  });
+}
 document.addEventListener("keydown", (e) => {
-  if (e.key === "Escape") closeAuthModal();
+  if (e.key === "Escape") {
+    closeAuthModal();
+    closeCartDrawer();
+  }
 });
 
 // Login/Signup form submit
@@ -612,18 +715,21 @@ async function checkout() {
   const total = cart.total;
   try {
     const token = getToken();
-    const response = await fetch("https://indian-cafe-management-system.onrender.com/orders", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        Authorization: `Bearer ${token}`,
+    const response = await fetch(
+      "https://indian-cafe-management-system.onrender.com/orders",
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify({
+          items: cart.items,
+          total,
+          tableNumber,
+        }),
       },
-      body: JSON.stringify({
-        items: cart.items,
-        total,
-        tableNumber,
-      }),
-    });
+    );
     if (!response.ok)
       throw new Error(
         (await response.json()).error || "Order submission failed",
@@ -643,4 +749,1052 @@ async function checkout() {
       showToast("Something went wrong. Try again!", "error");
     }
   }
+}
+
+// ==================== 3D ORBIT CIRCULAR CAROUSEL HERO ====================
+function initNocturneHero() {
+  const root = document.getElementById("circular-carousel");
+  const stage = document.getElementById("cc-stage");
+  const camera = document.getElementById("cc-camera");
+  const ring = document.getElementById("cc-ring");
+  if (!root || !stage || !camera || !ring) return;
+
+  const liveEl = document.getElementById("cc-live");
+  const prevBtn = document.getElementById("cc-prev");
+  const nextBtn = document.getElementById("cc-next");
+
+  const SPECIAL_ITEMS = [
+    {
+      id: "hb1",
+      title: "Masala Chai",
+      subtitle: "Hot Beverages",
+      price: 25,
+      src: "./assets/specials/masala-chai.png",
+      alt: "Steaming fluted glass of Masala Chai with whole cardamom, cinnamon and star anise",
+    },
+    {
+      id: "cb1",
+      title: "Cold Coffee",
+      subtitle: "Cold Beverages",
+      price: 60,
+      src: "./assets/specials/cold-coffee.png",
+      alt: "Creamy iced Cold Coffee with swirling milk ribbons, ice cubes and coffee beans",
+    },
+    {
+      id: "sb4",
+      title: "Chole Bhature",
+      subtitle: "Snacks & Quick Bites",
+      price: 90,
+      src: "./assets/specials/chole-bhature.png",
+      alt: "Golden puffy bhature paired with rich spiced Punjabi chole",
+    },
+    {
+      id: "d4",
+      title: "Gajar Ka Halwa",
+      subtitle: "Desserts",
+      price: 60,
+      src: "./assets/specials/Gajar-halawa.png",
+      alt: "Warm ghee-roasted carrot halwa topped with cashews and khoya",
+    },
+    {
+      id: "hb2",
+      title: "Filter Coffee",
+      subtitle: "Hot Beverages",
+      price: 40,
+      src: "./assets/specials/filter-coffee.png",
+      alt: "South Indian brass tumbler and dabarah overflowing with frothy Filter Coffee",
+    },
+    {
+      id: "cb5",
+      title: "Mint Mojito",
+      subtitle: "Cold Beverages",
+      price: 65,
+      src: "./assets/specials/mint-mojito.png",
+      alt: "Sparkling iced Mint Mojito with fresh mint leaves and lime slices",
+    },
+    {
+      id: "sb1",
+      title: "Vada Pav",
+      subtitle: "Snacks & Quick Bites",
+      price: 20,
+      src: "./assets/specials/vada-pav.png",
+      alt: "Mumbai spiced potato vada in buttered pav with green chili and chutney",
+    },
+    {
+      id: "d1",
+      title: "Rasmalai",
+      subtitle: "Desserts",
+      price: 70,
+      src: "./assets/specials/rasmalai.png",
+      alt: "Chilled saffron-milk Rasmalai garnished with pistachios and almonds",
+    },
+  ];
+
+  // Orbit preset constants (4:5 portrait, full-screen scale)
+  const count = SPECIAL_ITEMS.length;
+  const cardW = 340;
+  const cardH = 425;
+  const gap = 26;
+  const tilt = -13;
+  const perspective = 1650;
+  const spread = 1.24;
+  const speed = 14;
+  const momentum = 0.6;
+  const parallax = 0.3;
+  const stretch = 0.5;
+  const depthFade = 0.34;
+  const DRAG_THRESHOLD = 5;
+  const SPRING = 118;
+  const SETTLE_SPEED = 9;
+  const INTRO_RISE_MS = 1400;
+  const TO_RAD = Math.PI / 180;
+
+  const step = 360 / count;
+  const pitch = (cardW + gap) * spread;
+  const chord = pitch / (2 * Math.sin(Math.PI / Math.max(count, 3)));
+  const radius = Math.max(chord, cardW * 0.6);
+
+  const reducedMQ = window.matchMedia("(prefers-reduced-motion: reduce)");
+  const isReduced = () => reducedMQ.matches;
+  const clamp = (v, min, max) => Math.min(max, Math.max(min, v));
+  const wrap = (deg) => ((((deg + 180) % 360) + 360) % 360) - 180;
+  const easeOutQuint = (t) => 1 - Math.pow(1 - t, 5);
+
+  const rotateX = (p, deg) => {
+    const r = deg * TO_RAD;
+    const c = Math.cos(r);
+    const s = Math.sin(r);
+    return [p[0], p[1] * c - p[2] * s, p[1] * s + p[2] * c];
+  };
+  const rotateY = (p, deg) => {
+    const r = deg * TO_RAD;
+    const c = Math.cos(r);
+    const s = Math.sin(r);
+    return [p[0] * c + p[2] * s, p[1], -p[0] * s + p[2] * c];
+  };
+
+  // Build 8 orbit cards (1 tile each in orbit billboard mode -> ultra lag-free)
+  ring.innerHTML = "";
+  const cardRefs = SPECIAL_ITEMS.map((item, index) => {
+    const card = document.createElement("div");
+    card.className = `circular-carousel__card${index === 0 ? " is-front" : ""}`;
+    card.setAttribute("data-cc-index", String(index));
+    card.setAttribute("role", "group");
+    card.setAttribute("aria-roledescription", "slide");
+    card.setAttribute("aria-label", `${item.title}, ${index + 1} of ${count}`);
+
+    const tile = document.createElement("div");
+    tile.className = "circular-carousel__tile";
+    tile.style.left = `${-cardW / 2}px`;
+    tile.style.top = `${-cardH / 2}px`;
+    tile.style.width = `${cardW}px`;
+    tile.style.height = `${cardH}px`;
+    tile.setAttribute("aria-hidden", "true");
+
+    const frame = document.createElement("div");
+    frame.className = "circular-carousel__frame";
+    frame.style.height = `${cardH}px`;
+    frame.style.borderRadius = "var(--cc-radius)";
+
+    const img = document.createElement("img");
+    img.className = "circular-carousel__photo";
+    img.src = item.src;
+    img.alt = "";
+    img.draggable = false;
+    img.decoding = "async";
+    img.style.left = "0px";
+    img.style.top = "0px";
+    img.style.width = `${cardW}px`;
+    img.style.height = `${cardH}px`;
+
+    const shade = document.createElement("div");
+    shade.className = "circular-carousel__shade";
+
+    frame.appendChild(img);
+    frame.appendChild(shade);
+    tile.appendChild(frame);
+    card.appendChild(tile);
+    ring.appendChild(card);
+    return card;
+  });
+
+  const state = {
+    angle: 0,
+    velocity: 0,
+    target: null,
+    dir: -1, // left drift
+    press: null,
+    drag: false,
+    hover: false,
+    pointer: { inside: false, x: 0, y: 0 },
+    yaw: 0,
+    pitch: 0,
+    intro: null,
+    introDone: false,
+    holdUntil: 0,
+    suppressClick: false,
+    wheelTimer: 0,
+    fit: 1,
+    shift: 0,
+    drop: 0,
+    last: 0,
+    ready: false,
+    active: 0,
+  };
+
+  function updateSpotlight(index) {
+    state.active = index;
+    const item = SPECIAL_ITEMS[index] || SPECIAL_ITEMS[0];
+    cardRefs.forEach((c, i) => c.classList.toggle("is-front", i === index));
+    if (liveEl) liveEl.textContent = `${item.title}, ${index + 1} of ${count}`;
+  }
+  updateSpotlight(0);
+
+  let raf = 0;
+  let visible = true;
+
+  const nearest = (angle) => Math.round(angle / step) * step;
+
+  function measure() {
+    const rect = root.getBoundingClientRect();
+    if (!rect.width || !rect.height) return;
+    const targetWidth =
+      rect.width <= 680 ? rect.width * 2.45 : rect.width * 0.96;
+    const height = rect.height * 0.92;
+    const corners = [
+      [-cardW / 2, -cardH / 2],
+      [cardW / 2, -cardH / 2],
+      [-cardW / 2, cardH / 2],
+      [cardW / 2, cardH / 2],
+    ];
+    let minX = Infinity,
+      maxX = -Infinity,
+      minY = Infinity,
+      maxY = -Infinity;
+    for (let a = -180; a <= 180; a += 7.5) {
+      for (const [cx, cy] of corners) {
+        const c = rotateY([0, 0, radius], a);
+        const p = rotateX([c[0] + cx, cy, c[2]], tilt);
+        const pz = p[2] - radius;
+        if (pz >= perspective * 0.95) continue;
+        const k = perspective / (perspective - pz);
+        minX = Math.min(minX, p[0] * k);
+        maxX = Math.max(maxX, p[0] * k);
+        minY = Math.min(minY, p[1] * k);
+        maxY = Math.max(maxY, p[1] * k);
+      }
+    }
+    const spanX = Math.max(maxX - minX, 1);
+    const spanY = Math.max(maxY - minY, 1);
+    const fit = Math.min(1.65, targetWidth / spanX, height / spanY);
+    state.fit = fit;
+    state.shift = -((minY + maxY) / 2) * fit;
+    state.drop = (rect.height / fit) * 0.55 + cardH;
+    stage.style.perspective = `${perspective}px`;
+    stage.style.transform = `translate3d(0, ${state.shift}px, 0) scale(${fit})`;
+  }
+
+  function introLift(elapsed, landing) {
+    if (!state.intro) return 0;
+    const reach = Math.abs(wrap(landing + state.angle));
+    const delay = (reach / 180) * 480;
+    const p = easeOutQuint(clamp((elapsed - delay) / 900, 0, 1));
+    return (1 - p) * state.drop;
+  }
+
+  function advance(dt, now) {
+    const reduced = isReduced();
+    if (!state.introDone && state.ready) {
+      if (!state.intro) {
+        if (reduced) state.introDone = true;
+        else state.intro = { start: now };
+      }
+      if (state.intro && now - state.intro.start >= INTRO_RISE_MS) {
+        state.intro = null;
+        state.introDone = true;
+      }
+    }
+
+    const paused =
+      state.hover || state.drag || now < state.holdUntil || reduced;
+    const cruise = !paused && !state.intro ? speed * state.dir : 0;
+    let busy = Boolean(state.intro) || state.drag;
+
+    if (state.drag || state.intro) {
+      state.velocity = state.drag ? state.velocity : 0;
+    } else if (state.target !== null) {
+      let remaining = dt;
+      const damping = 2 * Math.sqrt(SPRING);
+      while (remaining > 0) {
+        const h = Math.min(remaining, 1 / 240);
+        const accel =
+          SPRING * (state.target - state.angle) - damping * state.velocity;
+        state.velocity += accel * h;
+        state.angle += state.velocity * h;
+        remaining -= h;
+      }
+      if (
+        Math.abs(state.target - state.angle) < 0.004 &&
+        Math.abs(state.velocity) < 0.03
+      ) {
+        state.angle = state.target;
+        state.velocity = 0;
+        state.target = null;
+      }
+      busy = true;
+    } else {
+      const tau = 0.18 + momentum * 1.5;
+      state.velocity += (cruise - state.velocity) * (1 - Math.exp(-dt / tau));
+      state.angle += state.velocity * dt;
+      if (cruise === 0 && Math.abs(state.velocity) < SETTLE_SPEED) {
+        state.target = nearest(state.angle);
+      }
+      busy =
+        busy ||
+        cruise !== 0 ||
+        Math.abs(state.velocity) > 0.01 ||
+        state.target !== null;
+    }
+
+    if (now < state.holdUntil) busy = true;
+
+    const pEase = 1 - Math.exp(-dt / 0.35);
+    const pFactor = reduced ? 0 : parallax;
+    const aimYaw = state.pointer.inside ? state.pointer.x * pFactor * 9 : 0;
+    const aimPitch = state.pointer.inside ? -state.pointer.y * pFactor * 6 : 0;
+    state.yaw += (aimYaw - state.yaw) * pEase;
+    state.pitch += (aimPitch - state.pitch) * pEase;
+    if (
+      Math.abs(aimYaw - state.yaw) > 0.01 ||
+      Math.abs(aimPitch - state.pitch) > 0.01
+    )
+      busy = true;
+
+    return busy;
+  }
+
+  function render(now) {
+    const elapsed = state.intro ? now - state.intro.start : 0;
+    const sFactor = isReduced() ? 0 : stretch;
+    const swell =
+      1 + sFactor * 0.12 * Math.min(1, Math.abs(state.velocity) / 420);
+    const R = radius * swell;
+
+    camera.style.transform = `translate3d(0, 0, ${-R}px) rotateX(${tilt + state.pitch}deg) rotateY(${state.yaw}deg)`;
+    ring.style.transform = `rotateY(${state.angle}deg)`;
+
+    for (let i = 0; i < count; i++) {
+      const card = cardRefs[i];
+      const base = i * step;
+      const lift = introLift(elapsed, base);
+      let transform = `rotateY(${base}deg) translateZ(${R}px) rotateY(${-(base + state.angle)}deg)`;
+      if (lift) transform += ` translateY(${lift}px)`;
+      card.style.transform = transform;
+
+      const world = wrap(base + state.angle);
+      const facing = Math.cos(world * TO_RAD);
+      const fade = depthFade * Math.pow((1 - facing) / 2, 1.25);
+      card.style.setProperty("--cc-depth", fade.toFixed(3));
+    }
+
+    const index =
+      ((Math.round(-state.angle / step) % count) + count) % count || 0;
+    if (index !== state.active) {
+      updateSpotlight(index);
+    }
+  }
+
+  function frame(now) {
+    raf = 0;
+    const dt = state.last ? Math.min((now - state.last) / 1000, 0.05) : 1 / 60;
+    state.last = now;
+    const busy = advance(dt, now);
+    render(now);
+    if (busy && visible && !document.hidden) raf = requestAnimationFrame(frame);
+    else state.last = 0;
+  }
+
+  function wake() {
+    if (!raf && visible && !document.hidden) raf = requestAnimationFrame(frame);
+  }
+
+  function focusIndex(index) {
+    let target = -index * step;
+    target += 360 * Math.round((state.angle - target) / 360);
+    state.target = target;
+    state.holdUntil = performance.now() + 2800;
+    wake();
+  }
+
+  function stepBy(delta) {
+    const base = state.target ?? nearest(state.angle);
+    state.target = base - delta * step;
+    state.holdUntil = performance.now() + 2800;
+    wake();
+  }
+
+  // Decode all 8 square images before rising into view
+  const decodePromises = SPECIAL_ITEMS.map(
+    (item) =>
+      new Promise((resolve) => {
+        const im = new Image();
+        im.decoding = "async";
+        im.onload = () =>
+          im.decode ? im.decode().then(resolve, resolve) : resolve();
+        im.onerror = resolve;
+        im.src = item.src;
+      }),
+  );
+  Promise.race([
+    Promise.all(decodePromises),
+    new Promise((resolve) => setTimeout(resolve, 2400)),
+  ]).then(() => {
+    state.ready = true;
+    root.setAttribute("data-ready", "");
+    measure();
+    wake();
+  });
+
+  // Resize & visibility observers
+  if ("ResizeObserver" in window) {
+    new ResizeObserver(() => {
+      measure();
+      wake();
+    }).observe(root);
+  } else {
+    window.addEventListener("resize", () => {
+      measure();
+      wake();
+    });
+  }
+
+  if ("IntersectionObserver" in window) {
+    new IntersectionObserver(([entry]) => {
+      visible = entry.isIntersecting;
+      if (visible) wake();
+      else {
+        cancelAnimationFrame(raf);
+        raf = 0;
+        state.last = 0;
+      }
+    }).observe(root);
+  }
+
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden) {
+      cancelAnimationFrame(raf);
+      raf = 0;
+      state.last = 0;
+    } else wake();
+  });
+
+  // Pointer Drag + Momentum + Parallax
+  root.addEventListener("pointerdown", (e) => {
+    state.suppressClick = false;
+    if (e.button !== 0 || e.target.closest(".orbit-arrow")) return;
+    state.press = {
+      id: e.pointerId,
+      x: e.clientX,
+      y: e.clientY,
+      angle: state.angle,
+      moved: false,
+      origin: 0,
+      samples: [{ time: performance.now(), angle: state.angle }],
+    };
+  });
+
+  root.addEventListener("pointermove", (e) => {
+    const rect = root.getBoundingClientRect();
+    if (e.pointerType === "mouse" && rect.width && rect.height) {
+      state.pointer.inside = true;
+      state.pointer.x = clamp(
+        ((e.clientX - rect.left) / rect.width) * 2 - 1,
+        -1,
+        1,
+      );
+      state.pointer.y = clamp(
+        ((e.clientY - rect.top) / rect.height) * 2 - 1,
+        -1,
+        1,
+      );
+    }
+    const press = state.press;
+    if (!press || press.id !== e.pointerId) {
+      wake();
+      return;
+    }
+    const delta = e.clientX - press.x;
+    const cross = e.clientY - press.y;
+    if (!press.moved) {
+      if (Math.abs(delta) < DRAG_THRESHOLD) return;
+      if (
+        Math.abs(cross) > Math.abs(delta) * 1.2 &&
+        e.pointerType !== "mouse"
+      ) {
+        state.press = null;
+        return;
+      }
+      press.moved = true;
+      press.origin = delta;
+      state.drag = true;
+      state.target = null;
+      state.velocity = 0;
+      root.setAttribute("data-dragging", "");
+      try {
+        root.setPointerCapture(e.pointerId);
+      } catch (_) {}
+    }
+    const perPixel = 180 / (Math.PI * radius * state.fit);
+    state.angle = press.angle + (delta - press.origin) * perPixel;
+    const now = performance.now();
+    press.samples.push({ time: now, angle: state.angle });
+    while (press.samples.length > 2 && now - press.samples[0].time > 110) {
+      press.samples.shift();
+    }
+    wake();
+  });
+
+  function releasePointer(e) {
+    const press = state.press;
+    if (!press || press.id !== e.pointerId) return;
+    state.press = null;
+    if (!press.moved) return;
+    state.drag = false;
+    root.removeAttribute("data-dragging");
+    state.suppressClick = true;
+    const first = press.samples[0];
+    const last = press.samples[press.samples.length - 1];
+    const span = (last.time - first.time) / 1000;
+    const vel =
+      span > 0.008 ? clamp((last.angle - first.angle) / span, -1400, 1400) : 0;
+    state.velocity = vel;
+    if (Math.abs(vel) > 60) state.dir = Math.sign(vel);
+    const coasting = !(state.hover && e.pointerType === "mouse");
+    if (!coasting) {
+      const tau = 0.18 + momentum * 1.5;
+      state.target = Math.round((state.angle + vel * tau * 0.55) / step) * step;
+    }
+    wake();
+  }
+  root.addEventListener("pointerup", releasePointer);
+  root.addEventListener("pointercancel", releasePointer);
+
+  root.addEventListener("pointerenter", (e) => {
+    if (e.pointerType !== "mouse") return;
+    state.hover = true;
+    wake();
+  });
+  root.addEventListener("pointerleave", (e) => {
+    if (e.pointerType === "mouse") {
+      state.hover = false;
+      state.pointer.inside = false;
+    }
+    wake();
+  });
+
+  root.addEventListener("click", (e) => {
+    if (state.suppressClick) {
+      state.suppressClick = false;
+      return;
+    }
+    const card = e.target.closest?.("[data-cc-index]");
+    if (!card) return;
+    const idx = Number(card.getAttribute("data-cc-index"));
+    if (idx === state.active) {
+      flyCardToCart(idx);
+    } else {
+      focusIndex(idx);
+    }
+  });
+
+  // Horizontal wheel spins the 3D orbit; vertical wheel scrolls page normally
+  root.addEventListener(
+    "wheel",
+    (e) => {
+      const delta =
+        Math.abs(e.deltaX) > Math.abs(e.deltaY)
+          ? e.deltaX
+          : e.shiftKey
+            ? e.deltaY
+            : 0;
+      if (!delta) return;
+      e.preventDefault();
+      const perPixel = 180 / (Math.PI * radius * state.fit);
+      state.target = null;
+      state.angle -= delta * perPixel;
+      state.velocity = -delta * perPixel * 30;
+      state.holdUntil = performance.now() + 1600;
+      clearTimeout(state.wheelTimer);
+      state.wheelTimer = setTimeout(() => {
+        state.target = nearest(state.angle + state.velocity * 0.12);
+        wake();
+      }, 140);
+      wake();
+    },
+    { passive: false },
+  );
+
+  // Orbital arrows + keyboard navigation
+  if (prevBtn) prevBtn.addEventListener("click", () => stepBy(-1));
+  if (nextBtn) nextBtn.addEventListener("click", () => stepBy(1));
+
+  document.addEventListener("keydown", (e) => {
+    const tag = document.activeElement?.tagName;
+    if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
+    if (authModal && !authModal.classList.contains("hidden")) return;
+    if (e.key === "ArrowRight") {
+      e.preventDefault();
+      stepBy(1);
+    } else if (e.key === "ArrowLeft") {
+      e.preventDefault();
+      stepBy(-1);
+    }
+  });
+
+  // ── Flying Card to Cart + Real Cart Add ──
+  function bumpCartUI(wasEmpty) {
+    if (
+      cartButton &&
+      typeof cartButton.animate === "function" &&
+      !isReduced()
+    ) {
+      cartButton.animate(
+        [
+          { transform: "scale(1)" },
+          { transform: "scale(1.14, 0.84)", offset: 0.28 },
+          { transform: "scale(0.95, 1.08)", offset: 0.58 },
+          { transform: "scale(1.02, 0.98)", offset: 0.8 },
+          { transform: "scale(1)" },
+        ],
+        { duration: 560, easing: "ease-out" },
+      );
+    }
+    if (
+      cartCount &&
+      typeof cartCount.animate === "function" &&
+      !isReduced()
+    ) {
+      cartCount.animate(
+        [
+          { transform: `scale(${wasEmpty ? 0 : 1})` },
+          { transform: "scale(1.35)", offset: 0.45 },
+          { transform: "scale(1)" },
+        ],
+        { duration: 420, easing: "cubic-bezier(.2,.7,.3,1)", fill: "forwards" },
+      );
+    }
+  }
+
+  function flyCardToCart(index) {
+    const item = SPECIAL_ITEMS[index] || SPECIAL_ITEMS[0];
+    const cartItem = { id: item.id, name: item.title, price: item.price };
+    const card = cardRefs[index];
+    const frameEl = card?.querySelector(".circular-carousel__frame");
+
+    if (isReduced() || !frameEl || !cartButton) {
+      const wasEmpty = cart.items.length === 0;
+      addToCart(cartItem);
+      bumpCartUI(wasEmpty);
+      return;
+    }
+
+    const fRect = frameEl.getBoundingClientRect();
+    const cRect = cartButton.getBoundingClientRect();
+    if (!fRect.width || !cRect.width) {
+      const wasEmpty = cart.items.length === 0;
+      addToCart(cartItem);
+      bumpCartUI(wasEmpty);
+      return;
+    }
+
+    const w = fRect.width;
+    const h = fRect.height;
+    const sx = fRect.left + w / 2;
+    const sy = fRect.top + h / 2;
+    const ex = cRect.left + cRect.width / 2;
+    const ey = cRect.top + cRect.height / 2;
+    const cx = sx + 0.75 * (ex - sx);
+    const cy = Math.max(10, ey - 70);
+    const endScale = (0.9 * cRect.height) / h;
+
+    const fly = document.createElement("div");
+    fly.className = "fly";
+    fly.style.width = `${w}px`;
+    fly.style.height = `${h}px`;
+    fly.style.backgroundImage = `url("${item.src}")`;
+    document.body.appendChild(fly);
+
+    const start = performance.now();
+    const duration = 850;
+    const stepFly = (now) => {
+      const p = Math.min(1, (now - start) / duration);
+      const t = p < 0.5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2;
+      const omt = 1 - t;
+      const x = omt * omt * sx + 2 * omt * t * cx + t * t * ex;
+      const y = omt * omt * sy + 2 * omt * t * cy + t * t * ey;
+      const sc = 1 + (endScale - 1) * Math.pow(t, 0.65);
+      const rot = 12 * Math.sin(Math.PI * t);
+      const op = p > 0.88 ? Math.max(0, (1 - p) / 0.12) : 1;
+
+      fly.style.transform = `translate3d(${x - w / 2}px, ${y - h / 2}px, 0) scale(${sc}) rotate(${rot}deg)`;
+      fly.style.opacity = String(op);
+
+      if (p < 1) {
+        requestAnimationFrame(stepFly);
+      } else {
+        fly.remove();
+        const wasEmpty = cart.items.length === 0;
+        addToCart(cartItem);
+        bumpCartUI(wasEmpty);
+      }
+    };
+    requestAnimationFrame(stepFly);
+  }
+
+  measure();
+  render(performance.now());
+  wake();
+}
+
+// ==================== PILLNAV FLOATING GLASS ENGINE ====================
+function initPillNav() {
+  const root = document.getElementById("main-nav");
+  if (!root) return;
+
+  const logoWrap = document.getElementById("pn-logo");
+  const mark = document.getElementById("pn-mark");
+  const bar = document.getElementById("pn-bar");
+  const track = document.getElementById("pn-track");
+  const dot = document.getElementById("pn-dot");
+  const slots = Array.from(root.querySelectorAll("[data-pn-slot]"));
+  const toggleBtn = document.getElementById("mobile-menu-button");
+  const panel = document.getElementById("mobile-menu");
+  const actionsWrap = root.querySelector(".pill-nav__action-bar");
+  const reduced =
+    window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ?? false;
+  const EASE_OUT = "cubic-bezier(0.22, 1, 0.36, 1)";
+
+  const bounce = 0.3;
+  const rects = [];
+  let activeIndex = 0;
+  let hoverIndex = -1;
+  let focusVisible = false;
+  let dotX = 0;
+  let dotVelocity = 0;
+  let dotAlpha = 0;
+  let raf = 0;
+  let last = 0;
+  let panelOpen = false;
+
+  const clamp = (v, min, max) => Math.min(max, Math.max(min, v));
+
+  function measure() {
+    slots.forEach((slot, index) => {
+      rects[index] = { left: slot.offsetLeft, width: slot.offsetWidth };
+      const reach =
+        Math.ceil(
+          2 * Math.sqrt((slot.offsetWidth / 2) ** 2 + slot.offsetHeight ** 2),
+        ) + 2;
+      slot.style.setProperty("--pn-fill", `${reach}px`);
+    });
+  }
+
+  function sync() {
+    slots.forEach((slot, index) => {
+      const isHovered = hoverIndex === index;
+      const isOn = index === activeIndex;
+      slot.toggleAttribute("data-hover", isHovered);
+      slot.toggleAttribute("data-on", isOn);
+      const link = slot.querySelector(".pill-nav__item");
+      if (link) {
+        if (isOn) link.setAttribute("aria-current", "page");
+        else link.removeAttribute("aria-current");
+      }
+    });
+    root.toggleAttribute(
+      "data-dot-lit",
+      hoverIndex >= 0 && hoverIndex === activeIndex,
+    );
+  }
+
+  function renderDot() {
+    if (!dot) return;
+    const pull = clamp(Math.abs(dotVelocity) / 700, 0, 2.2);
+    dot.style.transform = `translate3d(${dotX}px, 0, 0) scaleX(${1 + pull})`;
+    dot.style.opacity = String(dotAlpha);
+  }
+
+  function tick(now) {
+    raf = 0;
+    const dt = last ? Math.min(0.05, (now - last) / 1000) : 1 / 60;
+    last = now;
+    let busy = false;
+
+    const target = rects[activeIndex];
+    if (target && target.width > 0) {
+      const center = target.left + target.width / 2;
+      if (dotAlpha < 0.02) {
+        dotX = center;
+        dotVelocity = 0;
+      }
+      if (reduced) {
+        dotX = center;
+        dotVelocity = 0;
+      } else {
+        const k = 360;
+        const steps = Math.ceil(dt / (1 / 240));
+        const h = dt / steps;
+        for (let i = 0; i < steps; i++) {
+          dotVelocity +=
+            (-k * (dotX - center) -
+              2 * (1 - 0.5 * bounce) * Math.sqrt(k) * dotVelocity) *
+            h;
+          dotX += dotVelocity * h;
+        }
+      }
+      dotAlpha += (1 - dotAlpha) * (reduced ? 1 : 1 - Math.exp(-dt / 0.1));
+      if (
+        Math.abs(dotX - center) > 0.05 ||
+        Math.abs(dotVelocity) > 0.5 ||
+        dotAlpha < 0.999
+      ) {
+        busy = true;
+      }
+    } else {
+      dotAlpha += (0 - dotAlpha) * (reduced ? 1 : 1 - Math.exp(-dt / 0.1));
+      if (dotAlpha > 0.002) busy = true;
+      else dotAlpha = 0;
+    }
+
+    renderDot();
+    if (busy) raf = requestAnimationFrame(tick);
+  }
+
+  function wake() {
+    if (!raf) {
+      last = 0;
+      raf = requestAnimationFrame(tick);
+    }
+  }
+
+  // Logo hover spin
+  const logoLink = root.querySelector(".pill-nav__logo-link");
+  if (logoLink && mark && !reduced) {
+    logoLink.addEventListener("pointerenter", (e) => {
+      if (e.pointerType === "touch" || mark.getAnimations().length) return;
+      mark.animate(
+        [{ transform: "rotate(0deg)" }, { transform: "rotate(360deg)" }],
+        {
+          duration: 900,
+          easing: "cubic-bezier(0.65, 0, 0.25, 1)",
+        },
+      );
+    });
+  }
+
+  // Slot hover, focus, press, click
+  slots.forEach((slot, index) => {
+    slot.addEventListener("pointerenter", (e) => {
+      if (e.pointerType === "touch") return;
+      hoverIndex = index;
+      focusVisible = false;
+      sync();
+      wake();
+    });
+    slot.addEventListener("pointerdown", (e) => {
+      if (e.button > 0 || reduced) return;
+      slot.animate([{ transform: "scale(1)" }, { transform: "scale(0.95)" }], {
+        duration: 120,
+        fill: "forwards",
+      });
+    });
+    const releaseSlot = () => {
+      if (reduced) return;
+      slot.animate([{ transform: "scale(0.95)" }, { transform: "scale(1)" }], {
+        duration: 220,
+        easing: EASE_OUT,
+        fill: "forwards",
+      });
+    };
+    slot.addEventListener("pointerup", releaseSlot);
+    slot.addEventListener("pointercancel", releaseSlot);
+    slot.addEventListener("focusin", (e) => {
+      if (e.target instanceof Element && e.target.matches(":focus-visible")) {
+        focusVisible = true;
+        hoverIndex = index;
+        sync();
+      }
+    });
+    slot.addEventListener("focusout", () => {
+      if (!focusVisible) return;
+      focusVisible = false;
+      hoverIndex = -1;
+      sync();
+    });
+    slot.addEventListener("click", () => {
+      activeIndex = index;
+      sync();
+      wake();
+    });
+  });
+
+  if (track) {
+    track.addEventListener("pointerleave", () => {
+      if (focusVisible) return;
+      hoverIndex = -1;
+      sync();
+      wake();
+    });
+  }
+
+  // Sync dot with page scroll sections
+  window.addEventListener("pillnav:active", (e) => {
+    const id = e.detail?.id;
+    const idx = slots.findIndex((s) => s.dataset.target === id);
+    if (idx >= 0 && idx !== activeIndex) {
+      activeIndex = idx;
+      sync();
+      wake();
+    }
+  });
+
+  // Intro reveal animation
+  if (!reduced) {
+    const pop = (el, delay) =>
+      el?.animate(
+        [
+          { opacity: 0, transform: "scale(0.6)" },
+          { opacity: 1, transform: "scale(1)" },
+        ],
+        {
+          duration: 700,
+          delay,
+          easing: "cubic-bezier(0.34, 1.56, 0.64, 1)",
+          fill: "backwards",
+        },
+      );
+    pop(logoWrap, 0);
+    pop(actionsWrap, 120);
+    if (bar && bar.offsetWidth > 0) {
+      const w = bar.offsetWidth;
+      const h = bar.offsetHeight;
+      bar.animate(
+        [
+          {
+            clipPath: `inset(0px ${Math.max(0, w - h)}px 0px 0px round ${h / 2}px)`,
+          },
+          { clipPath: `inset(0px 0px 0px 0px round ${h / 2}px)` },
+        ],
+        { duration: 760, delay: 90, easing: EASE_OUT, fill: "backwards" },
+      );
+      slots.forEach((slot, i) => {
+        slot.animate(
+          [
+            { opacity: 0, transform: "translateX(-10px)" },
+            { opacity: 1, transform: "translateX(0)" },
+          ],
+          {
+            duration: 560,
+            delay: 200 + i * 50,
+            easing: EASE_OUT,
+            fill: "backwards",
+          },
+        );
+      });
+    }
+  }
+
+  // Morphing mobile menu panel
+  function setPanelOpen(next) {
+    if (!panel || !toggleBtn || panelOpen === next) return;
+    panelOpen = next;
+    root.toggleAttribute("data-open", next);
+    toggleBtn.setAttribute("aria-expanded", next ? "true" : "false");
+    toggleBtn.setAttribute("aria-label", next ? "Close menu" : "Open menu");
+
+    if (next) {
+      panel.classList.remove("hidden");
+      if (!reduced) {
+        const w = panel.offsetWidth;
+        const h = panel.offsetHeight;
+        const header = toggleBtn.offsetHeight || 48;
+        const start = `inset(0px 0px ${Math.max(0, h - header)}px ${Math.max(0, w - header)}px round ${header / 2}px)`;
+        const end = "inset(0px 0px 0px 0px round 24px)";
+        panel.animate([{ clipPath: start }, { clipPath: end }], {
+          duration: 480,
+          easing: EASE_OUT,
+        });
+        panel.querySelectorAll("li").forEach((row, i) => {
+          row.animate(
+            [
+              { opacity: 0, transform: "translateY(-8px)" },
+              { opacity: 1, transform: "translateY(0)" },
+            ],
+            {
+              duration: 380,
+              delay: 70 + i * 35,
+              easing: EASE_OUT,
+              fill: "backwards",
+            },
+          );
+        });
+      }
+    } else {
+      if (reduced) {
+        panel.classList.add("hidden");
+        return;
+      }
+      const w = panel.offsetWidth;
+      const h = panel.offsetHeight;
+      const header = toggleBtn.offsetHeight || 48;
+      const start = `inset(0px 0px ${Math.max(0, h - header)}px ${Math.max(0, w - header)}px round ${header / 2}px)`;
+      const end = "inset(0px 0px 0px 0px round 24px)";
+      const morph = panel.animate([{ clipPath: end }, { clipPath: start }], {
+        duration: 320,
+        easing: "cubic-bezier(0.4, 0, 0.2, 1)",
+      });
+      morph.onfinish = () => {
+        if (!panelOpen) panel.classList.add("hidden");
+      };
+    }
+  }
+
+  if (toggleBtn && panel) {
+    toggleBtn.addEventListener("click", () => setPanelOpen(!panelOpen));
+    panel.querySelectorAll("a").forEach((a) => {
+      a.addEventListener("click", () => setPanelOpen(false));
+    });
+    document.addEventListener("pointerdown", (e) => {
+      if (!panelOpen) return;
+      if (e.target instanceof Node && root.contains(e.target)) return;
+      setPanelOpen(false);
+    });
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && panelOpen) {
+        setPanelOpen(false);
+        toggleBtn.focus();
+      }
+    });
+  }
+
+  if ("ResizeObserver" in window && track) {
+    new ResizeObserver(() => {
+      measure();
+      wake();
+    }).observe(track);
+  }
+  window.addEventListener("resize", () => {
+    measure();
+    wake();
+    if (window.innerWidth > 960 && panelOpen) setPanelOpen(false);
+  });
+  document.fonts?.ready?.then(() => {
+    measure();
+    sync();
+    wake();
+  });
+
+  measure();
+  sync();
+  wake();
 }
