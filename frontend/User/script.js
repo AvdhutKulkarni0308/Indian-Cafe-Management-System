@@ -769,7 +769,7 @@ function initNocturneHero() {
       title: "Masala Chai",
       subtitle: "Hot Beverages",
       price: 25,
-      src: "./assets/specials/masala-chai.png",
+      src: "./assets/specials/masala-chai.webp",
       alt: "Steaming fluted glass of Masala Chai with whole cardamom, cinnamon and star anise",
     },
     {
@@ -777,7 +777,7 @@ function initNocturneHero() {
       title: "Cold Coffee",
       subtitle: "Cold Beverages",
       price: 60,
-      src: "./assets/specials/cold-coffee.png",
+      src: "./assets/specials/cold-coffee.webp",
       alt: "Creamy iced Cold Coffee with swirling milk ribbons, ice cubes and coffee beans",
     },
     {
@@ -785,7 +785,7 @@ function initNocturneHero() {
       title: "Chole Bhature",
       subtitle: "Snacks & Quick Bites",
       price: 90,
-      src: "./assets/specials/chole-bhature.png",
+      src: "./assets/specials/chole-bhature.webp",
       alt: "Golden puffy bhature paired with rich spiced Punjabi chole",
     },
     {
@@ -793,7 +793,7 @@ function initNocturneHero() {
       title: "Gajar Ka Halwa",
       subtitle: "Desserts",
       price: 60,
-      src: "./assets/specials/Gajar-halawa.png",
+      src: "./assets/specials/Gajar-halawa.webp",
       alt: "Warm ghee-roasted carrot halwa topped with cashews and khoya",
     },
     {
@@ -801,7 +801,7 @@ function initNocturneHero() {
       title: "Filter Coffee",
       subtitle: "Hot Beverages",
       price: 40,
-      src: "./assets/specials/filter-coffee.png",
+      src: "./assets/specials/filter-coffee.webp",
       alt: "South Indian brass tumbler and dabarah overflowing with frothy Filter Coffee",
     },
     {
@@ -809,7 +809,7 @@ function initNocturneHero() {
       title: "Mint Mojito",
       subtitle: "Cold Beverages",
       price: 65,
-      src: "./assets/specials/mint-mojito.png",
+      src: "./assets/specials/mint-mojito.webp",
       alt: "Sparkling iced Mint Mojito with fresh mint leaves and lime slices",
     },
     {
@@ -817,7 +817,7 @@ function initNocturneHero() {
       title: "Vada Pav",
       subtitle: "Snacks & Quick Bites",
       price: 20,
-      src: "./assets/specials/vada-pav.png",
+      src: "./assets/specials/vada-pav.webp",
       alt: "Mumbai spiced potato vada in buttered pav with green chili and chutney",
     },
     {
@@ -825,7 +825,7 @@ function initNocturneHero() {
       title: "Rasmalai",
       subtitle: "Desserts",
       price: 70,
-      src: "./assets/specials/rasmalai.png",
+      src: "./assets/specials/rasmalai.webp",
       alt: "Chilled saffron-milk Rasmalai garnished with pistachios and almonds",
     },
   ];
