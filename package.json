@@ -1,14 +1,22 @@
 {
-  "name": "trial-v0",
-  "version": "1.0.0",
-  "main": "index.js",
+  "name": "chai-theory",
+  "version": "2.1.0",
+  "description": "Chai Theory — Indian Café Management System",
+  "main": "backend/server.js",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "start": "npm start --prefix backend",
+    "dev": "npm run dev --prefix backend",
+    "seed-admin": "node backend/scripts/seedAdmin.js"
   },
-  "keywords": [],
+  "keywords": [
+    "cafe",
+    "management",
+    "express",
+    "mongodb",
+    "jwt"
+  ],
   "author": "Avdhut Kulkarni",
   "license": "ISC",
-  "description": "",
   "dependencies": {
     "bcrypt": "^6.0.0",
     "jsonwebtoken": "^9.0.2"

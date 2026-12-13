@@ -1,3 +1,11 @@
+// API Base URL: localhost during local development, Render in production
+const API_BASE =
+  window.location.hostname === "localhost" ||
+  window.location.hostname === "127.0.0.1" ||
+  window.location.protocol === "file:"
+    ? "http://localhost:5000"
+    : "https://indian-cafe-management-system.onrender.com";
+
 // Menu data
 const menuCategories = [
   {
@@ -298,9 +306,7 @@ async function displayMenuItems(category) {
   renderMenuItemCards(staticItems, category.title);
 
   try {
-    const response = await fetch(
-      "https://indian-cafe-management-system.onrender.com/menu",
-    );
+    const response = await fetch(`${API_BASE}/menu`);
     if (!response.ok || requestId !== activeMenuRequest) return;
     const dbMenuItems = await response.json();
     if (requestId !== activeMenuRequest) return;
@@ -544,6 +550,7 @@ document.addEventListener("DOMContentLoaded", () => {
   updateLoginBtn(); // Show correct Login/Logout state on page load
   initPillNav();
   initNocturneHero();
+  initGoogleAuth();
 });
 
 // ==================== AUTHENTICATION MODAL ====================
@@ -554,10 +561,19 @@ const mobileLoginBtn = document.getElementById("mobile-login-btn");
 const orderBtn = document.getElementById("order-btn");
 const modalTitle = document.getElementById("modal-title");
 const authForm = document.getElementById("auth-form");
+const authEmailInput = document.getElementById("auth-email");
 const authSubmitBtn = document.getElementById("auth-submit-btn");
+const togglePasswordBtn = document.getElementById("toggle-password-btn");
+const authFooter = document.getElementById("auth-footer");
 const authFooterText = document.getElementById("auth-footer-text");
 const authFooterAction = document.getElementById("auth-footer-action");
+const googleAuthSection = document.getElementById("google-auth-section");
+const googleSigninBtn = document.getElementById("google-signin-btn");
+const googleFallbackBtn = document.getElementById("google-fallback-btn");
+
 let isLoginMode = true;
+let googleInitialized = false;
+let googleStatusReason = "not_checked";
 
 // Helper for JWT storage
 function storeToken(token) {
@@ -573,30 +589,146 @@ function isLoggedIn() {
   return !!getToken();
 }
 
-// Open modal (login or signup)
-function openAuthModal(loginMode = true) {
+function showCredentialsStep(loginMode = true) {
   isLoginMode = loginMode;
-  authModal.classList.remove("hidden");
-  modalTitle.textContent = loginMode
-    ? "LOGIN OR SIGN UP TO START ORDERING"
-    : "CREATE YOUR ACCOUNT";
-  authSubmitBtn.textContent = loginMode ? "Login" : "Sign Up";
+  authForm.classList.remove("hidden");
+  if (authFooter) authFooter.classList.remove("hidden");
+  if (googleAuthSection) googleAuthSection.classList.remove("hidden");
+
+  const pwEl = document.getElementById("auth-password");
+  if (pwEl) pwEl.type = "password";
+
+  modalTitle.textContent = loginMode ? "Sign in" : "Create an account";
+  authSubmitBtn.textContent = loginMode ? "Log in" : "Create account";
 
   // Update footer text and action label
   if (authFooterText && authFooterAction) {
     if (loginMode) {
-      authFooterText.textContent = "";
-      authFooterAction.textContent = "Create Account";
+      authFooterText.textContent = "New here?";
+      authFooterAction.textContent = "Create an account";
     } else {
       authFooterText.textContent = "Already have an account?";
-      authFooterAction.textContent = "Login";
+      authFooterAction.textContent = "Log in";
     }
   }
 }
+
+// Open modal (login or signup)
+function openAuthModal(loginMode = true) {
+  authModal.classList.remove("hidden");
+  showCredentialsStep(loginMode);
+  if (!googleInitialized) initGoogleAuth();
+}
+
 // Close modal
 function closeAuthModal() {
   authModal.classList.add("hidden");
   authForm.reset();
+}
+
+async function initGoogleAuth() {
+  if (googleInitialized || !googleSigninBtn) return;
+  if (window.location.protocol === "file:") {
+    googleStatusReason = "file_protocol";
+    return;
+  }
+  try {
+    const res = await fetch(`${API_BASE}/api/auth-config`);
+    if (!res.ok) {
+      googleStatusReason = "backend_error";
+      return;
+    }
+    const { googleClientId } = await res.json();
+    if (!googleClientId) {
+      googleStatusReason = "missing_client_id";
+      return;
+    }
+
+    const renderGoogleBtn = () => {
+      if (!window.google?.accounts?.id || googleInitialized) return false;
+      window.google.accounts.id.initialize({
+        client_id: googleClientId,
+        callback: handleGoogleCredentialResponse,
+      });
+      googleSigninBtn.innerHTML = "";
+      window.google.accounts.id.renderButton(googleSigninBtn, {
+        theme: "outline",
+        size: "large",
+        shape: "rectangular",
+        text: "continue_with",
+        width: 318,
+      });
+      googleInitialized = true;
+      googleStatusReason = "ready";
+      if (googleAuthSection) {
+        googleAuthSection.classList.remove("hidden");
+      }
+      return true;
+    };
+
+    if (!renderGoogleBtn()) {
+      googleStatusReason = "gsi_loading";
+      let attempts = 0;
+      const timer = setInterval(() => {
+        attempts += 1;
+        if (renderGoogleBtn()) {
+          clearInterval(timer);
+        } else if (attempts >= 20) {
+          googleStatusReason = "gsi_unavailable";
+          clearInterval(timer);
+        }
+      }, 250);
+    }
+  } catch (err) {
+    googleStatusReason = "backend_unreachable";
+    console.warn("Could not load Google auth config.");
+  }
+}
+
+if (googleFallbackBtn) {
+  googleFallbackBtn.addEventListener("click", async () => {
+    await initGoogleAuth();
+    if (googleInitialized) return;
+    if (googleStatusReason === "file_protocol") {
+      showToast(
+        "Open the site over http://localhost (e.g. Live Server), not file://, to use Google Sign-In.",
+        "error",
+      );
+    } else if (googleStatusReason === "missing_client_id") {
+      showToast(
+        "Add GOOGLE_CLIENT_ID to backend/.env and restart the backend to enable Google Sign-In.",
+        "error",
+      );
+    } else if (googleStatusReason === "backend_unreachable" || googleStatusReason === "backend_error") {
+      showToast(
+        "Cannot reach the backend server. Start the backend on port 5000 first.",
+        "error",
+      );
+    } else {
+      showToast(
+        "Google Sign-In is still loading or blocked by the browser.",
+        "error",
+      );
+    }
+  });
+}
+
+async function handleGoogleCredentialResponse(response) {
+  try {
+    const res = await fetch(`${API_BASE}/api/google-login`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ credential: response.credential }),
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error || "Google Sign-In failed");
+    storeToken(data.token);
+    showToast("Signed in with Google!", "success");
+    closeAuthModal();
+    updateLoginBtn();
+  } catch (err) {
+    showToast(err.message, "error");
+  }
 }
 // Toggle Login/Logout button based on auth state
 function updateLoginBtn() {
@@ -655,39 +787,57 @@ document.addEventListener("keydown", (e) => {
   }
 });
 
+if (togglePasswordBtn) {
+  togglePasswordBtn.addEventListener("click", () => {
+    const pwEl = document.getElementById("auth-password");
+    if (!pwEl) return;
+    const isHidden = pwEl.type === "password";
+    pwEl.type = isHidden ? "text" : "password";
+    togglePasswordBtn.setAttribute(
+      "aria-label",
+      isHidden ? "Hide password" : "Show password",
+    );
+  });
+}
+
 // Login/Signup form submit
 if (authForm) {
   authForm.onsubmit = async function (event) {
     event.preventDefault();
-    const email = authForm["auth-email"].value.trim();
-    const password = authForm["auth-password"].value;
+    const emailEl = document.getElementById("auth-email");
+    const passwordEl = document.getElementById("auth-password");
+    const email = emailEl ? emailEl.value.trim() : "";
+    const password = passwordEl ? passwordEl.value : "";
     authSubmitBtn.disabled = true;
-    authSubmitBtn.textContent = isLoginMode ? "Logging in..." : "Signing up...";
+    authSubmitBtn.textContent = isLoginMode
+      ? "Logging in..."
+      : "Creating account...";
     try {
       const url = isLoginMode
-        ? "https://indian-cafe-management-system.onrender.com/api/login"
-        : "https://indian-cafe-management-system.onrender.com/api/register";
+        ? `${API_BASE}/api/login`
+        : `${API_BASE}/api/register`;
+
       const res = await fetch(url, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ email, password }),
       });
       const data = await res.json();
+
       if (!res.ok) throw new Error(data.error || "Auth failed");
-      if (isLoginMode) {
-        storeToken(data.token);
-        showToast("Logged in!", "success");
-        closeAuthModal();
-        updateLoginBtn(); // Switch button to "Logout"
-      } else {
-        showToast("Signed up! You may now log in.", "success");
-        openAuthModal(true);
-      }
+
+      storeToken(data.token);
+      showToast(
+        isLoginMode ? "Logged in!" : "Account created! Welcome to Chai Theory.",
+        "success",
+      );
+      closeAuthModal();
+      updateLoginBtn();
     } catch (err) {
       showToast(err.message, "error");
     } finally {
       authSubmitBtn.disabled = false;
-      authSubmitBtn.textContent = isLoginMode ? "Login" : "Sign Up";
+      authSubmitBtn.textContent = isLoginMode ? "Log in" : "Create account";
     }
   };
 }
@@ -715,9 +865,7 @@ async function checkout() {
   const total = cart.total;
   try {
     const token = getToken();
-    const response = await fetch(
-      "https://indian-cafe-management-system.onrender.com/orders",
-      {
+    const response = await fetch(`${API_BASE}/orders`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",

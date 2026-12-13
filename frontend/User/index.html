@@ -7,7 +7,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62.5..125,100..900&family=Inter:wght@100..900&family=Newsreader:opsz,wght@6..72,600&family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css">
+  <script src="https://accounts.google.com/gsi/client" async defer></script>
+  <link rel="stylesheet" href="styles.css?v=5">
 </head>
 <body>
   <div class="min-h-screen site-shell">
@@ -404,29 +405,46 @@
     <div class="modal-effect"></div>
     <div class="auth-modal-box" role="dialog" aria-modal="true" aria-labelledby="modal-title">
       <button id="close-auth-modal" class="auth-close" aria-label="Close">&times;</button>
-      <h2 class="auth-title" id="modal-title">LOGIN OR SIGN UP TO START ORDERING</h2>
+      <h2 class="auth-title" id="modal-title">Sign in</h2>
+      <div id="auth-footer" class="auth-footer">
+        <span id="auth-footer-text" class="auth-footer-text">New here?</span>
+        <button type="button" id="auth-footer-action" class="auth-link">Create an account</button>
+      </div>
 
       <form id="auth-form" class="auth-form">
         <div class="auth-field">
-          <label for="auth-email" class="auth-label">What's your e-mail?</label>
-          <input type="email" id="auth-email" name="email" placeholder="E-mail" class="auth-input" required />
+          <input type="email" id="auth-email" name="email" placeholder="Email" class="auth-input" required />
         </div>
         <div class="auth-field">
-          <label for="auth-password" class="auth-label">Your password?</label>
-          <input type="password" id="auth-password" name="password" placeholder="Password" class="auth-input" required />
+          <div class="auth-input-wrap">
+            <input type="password" id="auth-password" name="password" placeholder="Enter your password" class="auth-input auth-input-pw" required />
+            <button type="button" id="toggle-password-btn" class="auth-eye-btn" aria-label="Show password">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+            </button>
+          </div>
         </div>
 
-        <button type="submit" id="auth-submit-btn" class="auth-submit">Login</button>
+        <button type="submit" id="auth-submit-btn" class="auth-submit">Log in</button>
       </form>
 
-      <div class="auth-footer">
-        <div id="auth-footer-text" class="auth-footer-text"></div>
-        <button id="auth-footer-action" class="auth-link">Create Account</button>
+      <div id="google-auth-section" class="google-auth-section">
+        <div class="auth-divider"><span>or</span></div>
+        <div id="google-signin-btn" class="google-signin-wrap">
+          <button type="button" id="google-fallback-btn" class="auth-google-btn">
+            <svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true">
+              <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/>
+              <path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/>
+              <path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/>
+              <path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/>
+            </svg>
+            <span>Google</span>
+          </button>
+        </div>
       </div>
     </div>
   </div>
 
-  <script src="script.js"></script>
+  <script src="script.js?v=5"></script>
   <script>
     // ── Scroll Reveal ──────────────────────────────────────
     (function () {

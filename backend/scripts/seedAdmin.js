@@ -22,8 +22,8 @@ async function seedAdmin() {
     await mongoose.connect(process.env.MONGO_URI);
     console.log(" Connected to MongoDB");
 
-    const email = "admin@chaitheory.in";
-    const plainPassword = "ChaiAdmin@2024"; // Change this before running!
+    const email = "admin@chai.in";
+    const plainPassword = "Chai000"; // Change this before running!
 
     // Avoid creating duplicates
     const existing = await User.findOne({ email });
